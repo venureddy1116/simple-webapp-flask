@@ -26,14 +26,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Build and validate Python application
+      - name: Validate Python application
         run: |
           python -m compileall -q app.py
-          echo "Python application build successful"
+          echo "Python application validation successful"
 
-      - name: Build Docker image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/simplewebappflask:latest .
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Login to Docker Hub
         uses: docker/login-action@v3
@@ -41,9 +40,12 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Push Docker image
-        run: |
-          docker push ${{ secrets.DOCKER_USERNAME }}/simplewebappflask:latest
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/simplewebappflask:latest
 
       - name: Build completed
-        run: echo "Application successfully pushed to Docker Hub"
+        run: echo "Python application successfully pushed to Docker Hub"
